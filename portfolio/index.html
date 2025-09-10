@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabs Dev</title> 
+<link rel="icon" href="logo.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+            :root {
+            --bg: #000;
+            --card-bg: #0A0A0A;
+            --border: #1A1A1A;
+            --primary: #FF0000;
+            --primarydc: #8A2BE2;
+            --text: #FFFFFF;
+            --text-secondary: #888888;
+            --success: #22C55E;
+            --gap: 5em;
+            --line: 1px;
+            --color: rgba(255, 255, 255, 0.2);
+            --neon-glow: 
+                0 0 10px rgba(255, 0, 0, 0.2),
+                0 0 20px rgba(255, 0, 0, 0.1),
+                0 0 30px rgba(255, 0, 0, 0.1);
+            }   
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: crosshair;
+        }
+
+        html, body {
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .snow-cursor {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+        }
+
+        .snow-particle {
+            position: absolute;
+            background: var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: snow-fall 1s ease-out forwards;
+        }
+
+        @keyframes snow-fall {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .grid-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            --gap: 5em;
+            --line: 1px;
+            --color: rgba(255, 255, 255, 0.2);
+            --highlight: rgba(255, 255, 255, 0.4);
+            background-image: 
+                linear-gradient(-90deg, transparent calc(var(--gap) - var(--line)), var(--color) calc(var(--gap) - var(--line) + 1px), var(--color) var(--gap)),
+                linear-gradient(0deg, transparent calc(var(--gap) - var(--line)), var(--color) calc(var(--gap) - var(--line) + 1px), var(--color) var(--gap));
+            background-size: var(--gap) var(--gap);
+        }
+
+        .grid-highlight {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle, var(--highlight) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 20px;
+        }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(90deg, #FF0000, #FF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .title::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background: linear-gradient(90deg, #FF0000, #FF4444);
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+
+        .title:hover {
+            transform: scale(1.05);
+        }
+
+        .title:hover::after {
+            width: 100%;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            position: relative;
+            display: block;
+            width: 100%;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .subtitle span {
+            display: inline;
+            background-image: linear-gradient(90deg, #FF0000, #FF4444);
+            background-size: 0 100%;
+            background-repeat: no-repeat;
+            transition: color 0.3s ease;
+            padding: 2px;
+        }
+
+        .subtitle:hover span {
+            color: transparent;
+            -webkit-background-clip: text;
+        }
+
+        .subtitle span:hover {
+            color: transparent;
+            -webkit-background-clip: text;
+            background-size: 100% 100%;
+        }
+
+        .subtitle-highlight {
+            position: fixed;
+            pointer-events: none;
+            width: 150px;
+            height: 30px;
+            background: radial-gradient(circle at center, rgba(255, 0, 0, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            position: relative;
+            min-height: 60px;
+            padding: 1rem;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+           background: linear-gradient(
+             120deg,
+             transparent,
+             rgba(255, 0, 0, 0.2),
+            transparent
+            );
+            transition: 0.5s ease;
+        }
+
+        .button::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            background: var(--card-bg);
+            border-radius: 0.4rem;
+            z-index: -1;
+        }
+
+        .button:hover {
+            border-color: var(--primary);
+          box-shadow: 
+                    0 0 15px rgba(255, 0, 0, 0.3),
+                    0 0 30px rgba(255, 0, 0, 0.2),
+                    0 0 45px rgba(255, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .button:hover::before {
+            left: 100%;
+        }
+
+        .button i {
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 4rem 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--neon-glow);
+            border-color: var(--primary);
+        }
+
+        .matrix-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            display: flex;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .matrix-pattern {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            width: 20px;
+            height: 100%;
+            font-size: 16px;
+            line-height: 18px;
+            font-weight: bold;
+            white-space: nowrap;
+            opacity: 0;
+            animation: fall linear infinite;
+            will-change: transform;
+        }
+
+        .card:hover .matrix-column {
+            animation-play-state: paused;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            background: rgba(255, 0, 0, 0.05);
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-title {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .card-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            margin: 0.5rem 0;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            transform-origin: left;
+        }
+
+        .card:hover .card-list li {
+            transform: translateX(8px);
+            color: var(--text);
+        }
+
+        .card-list li:nth-child(1) { transition-delay: 0.05s; }
+        .card-list li:nth-child(2) { transition-delay: 0.1s; }
+        .card-list li:nth-child(3) { transition-delay: 0.15s; }
+        .card-list li:nth-child(4) { transition-delay: 0.2s; }
+
+        .card-list li::before {
+            content: "";
+            width: 0.375rem;
+            height: 0.375rem;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 0, 0, 0.05);
+            border: 1px solid rgba(255, 0, 0, 0.1);
+            border-radius: 9999px;
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .tag {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 6px rgba(255, 0, 0, 0.2);
+        }
+
+        .tags .tag:nth-child(1) { transition-delay: 0.1s; }
+        .tags .tag:nth-child(2) { transition-delay: 0.15s; }
+        .tags .tag:nth-child(3) { transition-delay: 0.2s; }
+
+        .matrix-column::before {
+            content: "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: linear-gradient(
+                to bottom,
+                #ffffff 0%,
+                #ffffff 5%,
+                var(--primary) 10%,
+                var(--primary) 20%,
+               #FF0000dd 30%,
+               #FF0000cc 40%,
+               #FF0000aa 50%,
+               #FF000088 60%,
+               #FF000066 70%,
+               #FF000044 80%,
+               rgba(255, 0, 0, 0.1) 90%,
+                transparent 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            writing-mode: vertical-lr;
+            letter-spacing: 1px;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .matrix-column::before {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+
+        .matrix-column:nth-child(odd)::before {
+            content: "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン123456789";
+        }
+
+        .matrix-column:nth-child(even)::before {
+            content: "ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポヴァィゥェォャュョッABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        }
+
+        .matrix-column:nth-child(3n)::before {
+            content: "アカサタナハマヤラワイキシチニヒミリウクスツヌフムユルエケセテネヘメレオコソトノホモヨロヲン0987654321";
+        }
+
+        .matrix-column:nth-child(4n)::before {
+            content: "ンヲロヨモホノトソコオレメヘネテセケエルユムフヌツスクウリミヒニチシキイワラヤマハナタサカア";
+        }
+
+        .matrix-column:nth-child(5n)::before {
+            content: "ガザダバパギジヂビピグズヅブプゲゼデベペゴゾドボポヴァィゥェォャュョッ!@#$%^&*()_+-=[]{}|;:,.<>?";
+        }
+
+        .matrix-column:nth-child(1) { left: 0px; animation-delay: -20s; animation-duration: 8s; }
+        .matrix-column:nth-child(2) { left: 25px; animation-delay: -17s; animation-duration: 12s; }
+        .matrix-column:nth-child(3) { left: 50px; animation-delay: -14s; animation-duration: 7s; }
+        .matrix-column:nth-child(4) { left: 75px; animation-delay: -21s; animation-duration: 11s; }
+        .matrix-column:nth-child(5) { left: 100px; animation-delay: -18s; animation-duration: 6s; }
+        .matrix-column:nth-child(6) { left: 125px; animation-delay: -15s; animation-duration: 13s; }
+        .matrix-column:nth-child(7) { left: 150px; animation-delay: -22s; animation-duration: 7.5s; }
+        .matrix-column:nth-child(8) { left: 175px; animation-delay: -19s; animation-duration: 11.5s; }
+        .matrix-column:nth-child(9) { left: 200px; animation-delay: -16s; animation-duration: 6.5s; }
+        .matrix-column:nth-child(10) { left: 225px; animation-delay: -23s; animation-duration: 10.5s; }
+        .matrix-column:nth-child(11) { left: 250px; animation-delay: -20s; animation-duration: 8.5s; }
+        .matrix-column:nth-child(12) { left: 275px; animation-delay: -17s; animation-duration: 11s; }
+        .matrix-column:nth-child(13) { left: 300px; animation-delay: -24s; animation-duration: 7s; }
+        .matrix-column:nth-child(14) { left: 325px; animation-delay: -21s; animation-duration: 10s; }
+        .matrix-column:nth-child(15) { left: 350px; animation-delay: -18s; animation-duration: 6.5s; }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--card-bg);
+            z-index: -1;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100%) translateZ(0);
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(200%) translateZ(0);
+                opacity: 0;
+            }
+        }
+
+        @keyframes titleIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.8);
+                filter: blur(10px);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translateY(-15px) scale(0.9);
+                filter: blur(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+                filter: blur(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes lineIn {
+            0% {
+                transform: translateY(25px) scaleX(0);
+            }
+            100% {
+                transform: translateY(25px) scaleX(1);
+            }
+        }
+
+        @keyframes shine {
+            0% {
+                width: 0;
+                left: -10%;
+            }
+            20% {
+                width: 30%;
+                left: 100%;
+            }
+            100% {
+                width: 0;
+                left: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .social-links {
+                flex-wrap: wrap;
+            }
+        }   
+            /* container do título */
+            .title-projeto-container {
+                text-align: center; /* centraliza o inline-block */
+            }
+
+            /* título */
+            .title-projeto {
+                font-size: 3.5rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+                position: relative;
+                display: inline-block; /* mantém o gradiente só no texto */
+                background: linear-gradient(90deg, #FF0000, #FF4444);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                transition: all 0.3s ease;
+            }
+
+            .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Sempre 3 colunas */
+    gap: 1.5rem;
+    justify-items: center;
+    padding: 0 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.project-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    overflow: hidden;
+    width: 100%;
+    max-width: 350px;
+    height: 350px; /* Altura fixa */
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--neon-glow);
+    border-color: var(--primary);
+}
+
+.project-img {
+    width: 100%;
+    height: 150px; /* Altura da imagem fixa */
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.project-content {
+    padding: 1rem;
+    flex: 1; /* Ocupa o restante da altura */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden; /* Evita que textos grandes quebrem a altura do card */
+}
+
+.project-content h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis; /* ... se texto for grande */
+    white-space: nowrap;
+}
+
+.project-content p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis; /* ... se texto for grande */
+    display: -webkit-box;
+    -webkit-line-clamp: 3; /* Limita a 3 linhas */
+    -webkit-box-orient: vertical;
+}
+
+.tags-projeto {
+    margin-top: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+            .buttondc {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0.9rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .buttondc::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+           background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(138, 43, 226, 0.2),
+            transparent
+            );
+            transition: 0.5s ease;
+        }
+
+        .buttondc::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            background: var(--card-bg);
+            border-radius: 0.4rem;
+            z-index: -1;
+        }
+
+        .buttondc:hover {
+            border-color: var(--primarydc);
+            box-shadow: 
+            0 0 15px rgba(138, 43, 226, 0.3),
+            0 0 30px rgba(138, 43, 226, 0.2),
+            0 0 45px rgba(138, 43, 226, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .buttondc:hover::before {
+            left: 100%;
+        }
+
+        .buttondc i {
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tags-projetodc{
+            margin-left: 55px;
+            margin-top: 15px;
+        }
+        
+        .contact {
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .contact-grid {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.24rem;
+            width: 350px;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            resize: none;
+        }
+
+        .contact-form input::placeholder,
+        .contact-form textarea::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 250px;
+        }
+
+        .contact-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .contact-info .button {
+            justify-content: flex-start;
+        }
+        
+        /* Tablets - até 1024px */
+@media (max-width: 1024px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 colunas */
+    }
+
+    .project-card {
+        height: auto; /* libera altura em tablets */
+    }
+}
+
+/* Celulares - até 768px */
+@media (max-width: 768px) {
+    .projects-grid {
+        grid-template-columns: 1fr; /* 1 coluna */
+    }
+
+    .project-card {
+        max-width: 100%; /* ocupa largura total */
+        height: auto; /* altura automática */
+    }
+
+    .project-img {
+        height: 180px; /* aumenta a imagem pra ficar mais bonito */
+    }
+
+    .project-content h3 {
+        font-size: 1rem; /* diminui título */
+    }
+
+    .project-content p {
+        font-size: 0.8rem; /* diminui texto */
+    }
+}
+
+         #visit-counter{
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 99999;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: rgba(10,10,10,0.85);
+    border: 1px solid rgba(255,0,0,0.12);
+    padding: 8px 12px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(255,0,0,0.06);
+    backdrop-filter: blur(4px);
+    cursor: default;
+    user-select: none;
+    font-family: 'Inter', sans-serif;
+  }
+
+  #visit-counter .vc-icon{
+    width:36px;
+    height:36px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(255,0,0,0.06);
+    border: 1px solid rgba(255,0,0,0.05);
+    color: var(--primary, #FF0000);
+    font-size:16px;
+  }
+
+  #visit-counter .vc-body { display:flex; flex-direction:column; line-height:1; }
+  #visit-counter .vc-label { font-size:0.72rem; color:var(--text-secondary,#888); }
+  #visit-counter .vc-number {
+    font-weight:700;
+    font-size:1rem;
+    color:var(--text,#fff);
+    letter-spacing:0.5px;
+    min-width:46px;
+    text-align:right;
+  }
+
+  /* pequena animação ao atualizar */
+  #visit-counter.pulse {
+    animation: pulse 420ms ease;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 rgba(255,0,0,0.0); }
+    50% { transform: scale(1.03); box-shadow: 0 6px 18px rgba(255,0,0,0.12); }
+    100% { transform: scale(1); box-shadow: 0 4px 14px rgba(255,0,0,0.06); }
+  }
+
+  @media (max-width:520px){
+    #visit-counter { left: 10px; top: 10px; padding:6px 8px; }
+    #visit-counter .vc-icon{ width:30px;height:30px; font-size:14px;}
+    #visit-counter .vc-number{ font-size:0.95rem; }
+  }
+
+    </style>
+</head>
+<body>
+    <div class="grid-background"></div>
+    <div class="grid-highlight"></div>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Gabs Dev</h1>
+            <p class="subtitle">Desenvolvedor Web e Automação de Processos e Desenvolvimento de APIs</p>
+            <div class="subtitle-highlight"></div>
+            
+            <div class="social-links">
+                <a href="https://discord.gg/wxF2YVu3sD" class="button">
+                    <i class="fab fa-discord"></i>
+                    Discord
+                </a>
+                <a href="https://t.me/bitxano" class="button">
+                    <i class="fab fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a href="https://github.com/euggabriell" class="button">
+                    <i class="fab fa-github"></i>
+                    GitHub
+                </a>
+                <a href="https://www.linkedin.com/in/euggabriell/" class="button">
+                    <i class="fab fa-linkedin"></i>
+                    LinkedIn
+                </a>
+
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="card-title">Automação & Bots</h3>
+                    <ul class="card-list">
+                        <li>Discord Bots</li>
+                        <li>Automação de Processos</li>
+                        <li>Testes e depuração</li>
+                        <li>Criação de dashboards</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Node.js</span>
+                        <span class="tag">APIs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="card-title">Desenvolvimento</h3>
+                    <ul class="card-list">
+                        <li>Python</li>
+                        <li>JavaScript</li>
+                        <li>PHP / APIs </li>
+                        <li>SQL</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag">Full Stack</span>
+                        <span class="tag">Backend</span>
+                        <span class="tag">APIs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <h3 class="card-title">Engenheiro de Software Web</h3>
+                    <ul class="card-list">
+                        <li>Front-end & Design</li>
+                        <li>Back-end & Servidores</li>
+                        <li>Banco de Dados</li>
+                        <li>Ferramentas e Metodologias</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag">SQL</span>
+                        <span class="tag">Node.js</span>
+                        <span class="tag">Git/GitHub</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <!-- SEÇÃO DE PROJETOS -->
+        <section class="projects">
+            <div class="title-projeto-container">
+            <h2 class="title-projeto">Projetos</h2>
+            </div>
+
+            <div class="projects-grid">
+                <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="card-title">Mercado Econômico</h3>
+                    <ul class="card-list">
+                        <p>Plataforma web interativa <br>com catálogo de produtos, <br> filtros por categoria e preço,<br>carrinho de compras.</p>
+                    </ul>
+                    <a href="https://github.com/euggabriell/Merc-Econic#" class="button"><i class="fab fa-github"></i> Ver Código</a>
+                    <a href="https://euggabriell.github.io/av1-dev-web/index.html" class="button"><i class="fab fa-github"></i> Ver Site</a>
+                    <div class="tags-projeto">
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JS</span>
+                    </div>
+                </div>
+            </div>
+                <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="card-title">Bot de Discord</h3>
+                    <ul class="card-list">
+                        <p>Bot de automação com <br>sistema de moderação,<br> comandos interativos e integração <br> com APIs externas.</p>
+                    </ul>
+                    <!-- Botões -->
+                    <a href="#" class="button"><i class="fab fa-github"></i> Ver Código</a>
+                    <a href="https://discord.gg/TmfdTFJJP5" class="buttondc"><i class="fab fa-discord"></i> Ver Bots</a>
+
+                    <div class="tags-projeto">
+                        <span class="tag">Python</span>
+                        <span class="tag">Git/GitHub</span>
+                    </div>
+                </div>
+            </div>
+
+                 <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <h3 class="card-title">E-commerce</h3>
+                        <ul class="card-list">
+                            <p>E-commerce desenvolvido em React  <br>  e Node.js, com<br> carrinho de compras, login<br> e integração de pagamento.</p>
+                        </ul>
+                        <a href="https://github.com/pomponetamanda/Mostra" class="button"><i class="fab fa-github"></i> Ver Código</a>
+                        <div class="tags-projeto">
+                            <span class="tag">C#</span>
+                            <span class="tag">React</span>
+                            <span class="tag">JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Novo projeto 4 -->
+            <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="card-title">Youtube</h3>
+                    <ul class="card-list">
+                        <p>Desenvolvi uma página web replicando visualmente a<br>interface do YouTube com barra de <br> navegação, sidebar e elementos interativos, aplicando HTML, CSS e JavaScript para replicar a plataforma.</p>
+                    </ul>
+                    <!-- Botões -->
+                    <a href="https://github.com/euggabriell/Youtube" class="button"><i class="fab fa-github"></i> Ver Código</a>
+                    <div class="tags-projeto">
+                        <span class="tag">HTML/CSS</span>
+                        <span class="tag">Git/GitHub</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Novo projeto 5 -->
+            <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="card-title">Dashboard Finanças pessoais</h3>
+                    <ul class="card-list">
+                        <p>Desenvolvi uma dashboard interativa para gerenciamento <br> de finanças pessoais, com controle de receitas,<br> despesas e gráficos de visualização de dados.</p>
+                    </ul>
+                    <!-- Botões -->
+                    <a href="#" class="button"><i class="fab fa-github"></i> Ver Código</a>
+                    <div class="tags-projeto">
+                        <span class="tag">HTML/CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">Git/GitHub</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Novo projeto 5 -->
+            <div class="card">
+                <div class="matrix-container">
+                    <div class="matrix-pattern">
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                        <div class="matrix-column"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="card-title">Localizador de Serviços de Emergência</h3>
+                    <ul class="card-list">
+                        <p>Aplicativo web que mostra a localização de serviços de <br>emergência perto do usuário. Utilizando para <br>exibir os serviços no mapa e fornece rotas rápidas e informações de contato.</p>
+                    </ul>
+                    <!-- Botões -->
+                    <a href="#" class="button"><i class="fab fa-github"></i> Ver Código</a>
+                    <div class="tags-projeto">
+                        <span class="tag">HTML/CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">Git/GitHub</span>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+        </section>
+
+            <!-- SEÇÃO DE CONTATO -->
+            <section class="contact">
+                <div class="title-projeto-container">
+                    <h2 class="title-projeto">Contato</h2>
+                </div>
+
+                <div class="contact-grid">
+                    <form class="contact-form">
+                        <input type="text" name="name" placeholder="Seu nome" required>
+                        <input type="email" name="email" placeholder="Seu e-mail" required>
+                        <textarea name="message" placeholder="Sua mensagem" rows="5" required></textarea>
+                        <button type="submit" class="button">Enviar</button>
+                    </form>
+
+                    <div class="contact-info">
+                    <a href="https://discord.gg/wxF2YVu3sD" class="button"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://wa.me/5571992259764" class="button"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a href="mailto:ggabrielrochadasilva@gmail.com" class="button"><i class="fas fa-envelope"></i> Email</a>
+                     <a href="https://www.linkedin.com/in/euggabriell/" class="button"><i class="fab fa-linkedin"></i>LinkedIn</a>
+                    <a href="https://www.tiktok.com/@gabs.devs" class="button"><i class="fab fa-tiktok"></i> TikTok</a>
+                    </div>
+                </div>
+            </section>
+
+
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            const highlight = document.querySelector('.grid-highlight');
+            highlight.style.opacity = '1';
+            highlight.style.transform = `translate(${e.clientX - 100}px, ${e.clientY - 100}px)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            const highlight = document.querySelector('.grid-highlight');
+            highlight.style.opacity = '0';
+        });
+    </script>
+    <div class="snow-cursor"></div>
+    <script>
+        const snowContainer = document.querySelector('.snow-cursor');
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        function createSnowParticle(x, y, speedX) {
+            const particle = document.createElement('div');
+            particle.className = 'snow-particle';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.width = Math.random() * 3 + 2 + 'px';
+            particle.style.height = particle.style.width;
+            
+            const tx = speedX * (Math.random() * 100 + 50);
+            const ty = Math.random() * 100 + 100;
+            
+            particle.style.setProperty('--tx', tx + 'px');
+            particle.style.setProperty('--ty', ty + 'px');
+            
+            snowContainer.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 1000);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const speedX = (e.clientX - lastMouseX) / 20;
+            
+            if (Math.random() < 0.3) {
+                createSnowParticle(e.clientX, e.clientY, speedX);
+            }
+            
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+
+            const highlight = document.querySelector('.grid-highlight');
+            highlight.style.opacity = '1';
+            highlight.style.transform = `translate(${e.clientX - 100}px, ${e.clientY - 100}px)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            const highlight = document.querySelector('.grid-highlight');
+            highlight.style.opacity = '0';
+        });
+
+        const form = document.querySelector('.contact-form');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Captura os valores do formulário
+                const name = form.name.value;
+                const email = form.email.value;
+                const message = form.message.value;
+
+                // Monta a mensagem
+                const fullMessage = `Nome: ${name}\nEmail: ${email}\nMensagem: ${message}`;
+
+                // Codifica para URL
+                const encodedMessage = encodeURIComponent(fullMessage);
+
+                // Substitua pelo seu número do WhatsApp (ex: 5511999999999)
+                const number = '5571992259764';
+
+                // Cria o link do WhatsApp
+                const whatsappLink = `https://wa.me/${number}?text=${encodedMessage}`;
+
+                // Abre o WhatsApp Web ou App
+                window.open(whatsappLink, '_blank');
+            });
+
+
+    </script>
+</body>
+</html>
